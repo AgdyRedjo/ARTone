@@ -1,4 +1,4 @@
-export function initKnopControllers(){
+export function initKnobControllers(){
    const knobControllers = [];
 
     document.querySelectorAll("[data-knob]").forEach((el) => {
