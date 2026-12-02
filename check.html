@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AR Tone</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none; /* Mencegah teks terblok saat memutar knop */
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #09090b; /* Latar hitam pekat seperti gambar */
+      color: #ffffff;
+      padding-bottom: 90px; /* Ruang agar tidak tertutup navbar bawah */
+      min-height: 100vh;
+    }
+
+    /* ================= AREA KONTEN KNOP ================= */
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    /* Grid 3 kolom untuk knop kecil */
+    .knob-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px 12px;
+      width: 100%;
+    }
+
+    .knob-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .knob-wrapper {
+      position: relative;
+      cursor: grab;
+      touch-action: none; /* Penting agar layar HP tidak ikut scroll saat memutar knop */
+    }
+
+    .knob-wrapper:active {
+      cursor: grabbing;
+    }
+
+    .knob-svg {
+      display: block;
+      overflow: visible;
+    }
+
+    /* Cincin LED menyala */
+    .knob-progress {
+      fill: none;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.05s linear;
+    }
+
+    /* Tombol Pill ("Kompresor") */
+    .pill-badge {
+      background-color: #1f1f23;
+      color: #e4e4e7;
+      padding: 10px 26px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+    }
+
+    /* Teks Label & Nilai */
+    .knob-label {
+      font-size: 0.85rem;
+      font-weight: bold;
+      margin-top: 8px;
+      color: #f4f4f5;
+    }
+
+    .knob-value {
+      font-size: 0.78rem;
+      color: #a1a1aa;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Baris Volume & Tombol Reset */
+    .volume-section {
+      position: relative;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .reset-btn {
+      position: absolute;
+      right: 0;
+      top: 10px;
+      background-color: transparent;
+      color: #e4e4e7;
+      border: 1px solid #52525b;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .reset-btn:hover {
+      background-color: #27272a;
+      border-color: #a1a1aa;
+    }
+
+    /* ================= NAVBAR BAWAH ================= */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #1e293b;
+      color: #ffffff;
+      padding: 14px 20px;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 1.2rem;
+      font-weight: bold;
+      text-decoration: none;
+      color: #ffffff;
+    }
+
+    .hamburger {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 25px;
+      height: 3px;
+      background-color: #ffffff;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .nav-menu {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+      bottom: 100%;
+      left: 16px;
+      right: 16px;
+      width: auto;
+      background-color: #334155;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+      border-radius: 20px;
+      padding: 8px 0;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .nav-menu.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(-12px);
+    }
+
+    .nav-menu li a {
+      display: block;
+      padding: 14px 20px;
+      color: #ffffff;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-menu li:last-child a {
+      border-bottom: none;
+    }
+
+    .nav-menu li a:hover {
+      background-color: #475569;
+    }
+
+    .hamburger.active span:nth-child(1) {
+      transform: translateY(8px) rotate(45deg);
+    }
+
+    .hamburger.active span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .hamburger.active span:nth-child(3) {
+      transform: translateY(-8px) rotate(-45deg);
+    }
+
+    @media (min-width: 768px) {
+      .hamburger {
+        display: none;
+      }
+
+      .nav-menu {
+        flex-direction: row;
+        position: static;
+        width: auto;
+        background-color: transparent;
+        gap: 20px;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        padding: 0;
+        box-shadow: none;
+      }
+
+      .nav-menu li a {
+        padding: 6px 0;
+        border-bottom: none;
+      }
+
+      .nav-menu li a:hover {
+        background-color: transparent;
+        color: #93c5fd;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- KONTEN UTAMA KNOP -->
+  <main class="container">
+    <!-- 6 Knop Kecil -->
+    <div class="knob-grid">
+      <div class="knob-item" data-knob data-label="Attack" data-min="0.1" data-max="50" data-val="2.5" data-default="2.5" data-unit="mdtk" data-color="#3b82f6" data-size="88"></div>
+      <div class="knob-item" data-knob data-label="Release" data-min="1" data-max="200" data-val="17.0" data-default="17.0" data-unit="mdtk" data-color="#3b82f6" data-size="88"></div>
+      <div class="knob-item" data-knob data-label="Rasio" data-min="1" data-max="12" data-val="8.7" data-default="1.0" data-unit="" data-color="#f59e0b" data-size="88"></div>
+
+      <div class="knob-item" data-knob data-label="Frekuensi" data-min="20" data-max="20000" data-val="13000" data-default="1000" data-unit="Hz" data-color="#f97316" data-size="88"></div>
+      <div class="knob-item" data-knob data-label="Threshold" data-min="-60" data-max="0" data-val="-38.0" data-default="0.0" data-unit="dB" data-color="#22c55e" data-size="88"></div>
+      <div class="knob-item" data-knob data-label="Gain" data-min="0" data-max="40" data-val="35.0" data-default="0.0" data-unit="dB" data-color="#eab308" data-size="88"></div>
+    </div>
+
+    <!-- Label Tengah -->
+    <div class="pill-badge">Kompresor</div>
+
+    <!-- Knop Keseimbangan (Bipolar: tengah = 0) -->
+    <div class="knob-item" data-knob data-label="Keseimbangan" data-min="-1" data-max="1" data-val="0.00" data-default="0.00" data-unit="" data-color="#38bdf8" data-size="135" data-bipolar="true"></div>
+
+    <!-- Knop Volume Besar + Tombol Reset -->
+    <div class="volume-section">
+      <div class="knob-item" data-knob data-label="Volume" data-min="0" data-max="100" data-val="100" data-default="50" data-unit="%" data-color="#ef4444" data-size="160"></div>
+      <button class="reset-btn" id="reset-all">Setel ulang</button>
+    </div>
+  </main>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <a href="#" class="logo">AR Tone</a>
+
+    <button class="hamburger" id="hamburger-btn" aria-label="Buka atau tutup menu" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <ul class="nav-menu" id="nav-menu">
+      <li><a href="#beranda">Beranda</a></li>
+      <li><a href="#layanan">Layanan</a></li>
+      <li><a href="#tentang">Tentang</a></li>
+      <li><a href="#kontak">Kontak</a></li>
+    </ul>
+  </header>
+
+  <script>
+    /* ================= SCRIPT NAVBAR ================= */
+    const hamburgerBtn = document.getElementById("hamburger-btn");
+    const navMenu = document.getElementById("nav-menu");
+
+    hamburgerBtn.addEventListener("click", () => {
+      const isOpen = navMenu.classList.toggle("active");
+      hamburgerBtn.classList.toggle("active", isOpen);
+      hamburgerBtn.setAttribute("aria-expanded", isOpen);
+    });
+
+    navMenu.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        navMenu.classList.remove("active");
+        hamburgerBtn.classList.remove("active");
+        hamburgerBtn.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    /* ================= SCRIPT ROTARY KNOB ================= */
+    const knobControllers = [];
+
+    document.querySelectorAll("[data-knob]").forEach((el) => {
+      const label = el.dataset.label;
+      const min = parseFloat(el.dataset.min);
+      const max = parseFloat(el.dataset.max);
+      let val = parseFloat(el.dataset.val);
+      const defaultVal = parseFloat(el.dataset.default);
+      const unit = el.dataset.unit || "";
+      const color = el.dataset.color || "#3b82f6";
+      const size = parseInt(el.dataset.size) || 90;
+      const isBipolar = el.dataset.bipolar === "true";
+
+      const center = size / 2;
+      const strokeWidth = size > 120 ? 5 : 4;
+      const arcRadius = center - strokeWidth - 2;
+      const dialRadius = arcRadius - 7;
+
+      // Sudut bukaan busur: 270 derajat (dari -135 deg ke +135 deg)
+      const totalAngle = 270;
+      const circumference = 2 * Math.PI * arcRadius;
+      const arcLength = (totalAngle / 360) * circumference;
+
+      // Render SVG Knop
+      el.innerHTML = `
+        <div class="knob-wrapper" style="width:${size}px; height:${size}px;">
+          <svg class="knob-svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+            <!-- Cincin latar belakang gelap -->
+            <circle
+              cx="${center}" cy="${center}" r="${arcRadius}"
+              fill="none" stroke="#27272a" stroke-width="${strokeWidth}"
+              stroke-dasharray="${arcLength} ${circumference}"
+              stroke-linecap="round"
+              transform="rotate(135 ${center} ${center})"
+            />
+            <!-- Cincin LED menyala -->
+            <circle
+              class="knob-progress"
+              cx="${center}" cy="${center}" r="${arcRadius}"
+              stroke="${color}" stroke-width="${strokeWidth}"
+              stroke-dasharray="${arcLength} ${circumference}"
+              style="filter: drop-shadow(0 0 6px ${color});"
+              transform="rotate(135 ${center} ${center})"
+            />
+            <!-- Badan Knop Bulat -->
+            <circle
+              cx="${center}" cy="${center}" r="${dialRadius}"
+              fill="#262629" stroke="#3f3f46" stroke-width="1.5"
+            />
+            <!-- Jarum / Titik Indikator Putaran -->
+            <g class="knob-dial" style="transform-origin: ${center}px ${center}px;">
+              <rect
+                x="${center - 2}"
+                y="${center - dialRadius + 6}"
+                width="4"
+                height="${size > 120 ? 10 : 8}"
+                rx="2"
+                fill="#e4e4e7"
+              />
+            </g>
+          </svg>
+        </div>
+        <div class="knob-label">${label}</div>
+        <div class="knob-value"></div>
+      `;
+
+      const wrapper = el.querySelector(".knob-wrapper");
+      const progressCircle = el.querySelector(".knob-progress");
+      const dialGroup = el.querySelector(".knob-dial");
+      const valueDisplay = el.querySelector(".knob-value");
+
+      function formatValue(v) {
+        if (unit === "%") return `${Math.round(v)}%`;
+        if (unit === "Hz") {
+          return v >= 1000 ? `${(v / 1000).toFixed(1).replace(".", ",")}K` : `${Math.round(v)}Hz`;
+        }
+        if (isBipolar) return v.toFixed(2).replace(".", ",");
+        return `${v.toFixed(1).replace(".", ",")}${unit}`;
+      }
+
+      function updateKnob(newVal) {
+        val = Math.min(max, Math.max(min, newVal));
+        const ratio = (val - min) / (max - min); // 0 sampai 1
+        const angle = -135 + ratio * totalAngle; // -135 deg sampai +135 deg
+
+        // Putar indikator
+        dialGroup.style.transform = `rotate(${angle}deg)`;
+
+        // Atur panjang cahaya cincin LED
+        if (isBipolar) {
+          // Untuk Keseimbangan: menyala dari titik tengah (0) ke kiri atau kanan
+          const midRatio = 0.5;
+          const diff = Math.abs(ratio - midRatio);
+          const activeLen = diff * arcLength;
+          progressCircle.style.strokeDasharray = `${activeLen} ${circumference}`;
+          const startAngle = ratio >= midRatio ? 270 : 270 - diff * totalAngle;
+          progressCircle.setAttribute("transform", `rotate(${startAngle} ${center} ${center})`);
+        } else {
+          const offset = arcLength - ratio * arcLength;
+          progressCircle.style.strokeDashoffset = offset;
+        }
+
+        valueDisplay.textContent = formatValue(val);
+      }
+
+      // Interaksi Drag / Sentuh (Geser ke atas = naik, geser ke bawah = turun)
+      let startY = 0;
+      let startVal = val;
+      let isDragging = false;
+
+      wrapper.addEventListener("pointerdown", (e) => {
+        isDragging = true;
+        startY = e.clientY;
+        startVal = val;
+        wrapper.setPointerCapture(e.pointerId);
+      });
+
+      wrapper.addEventListener("pointermove", (e) => {
+        if (!isDragging) return;
+        const deltaY = startY - e.clientY; // Geser ke atas bernilai positif
+        const sensitivity = 150; // Jarak pixel dari min ke max
+        const deltaVal = (deltaY / sensitivity) * (max - min);
+        updateKnob(startVal + deltaVal);
+      });
+
+      wrapper.addEventListener("pointerup", (e) => {
+        isDragging = false;
+        wrapper.releasePointerCapture(e.pointerId);
+      });
+
+      // Double click / double tap untuk reset knop satuan
+      wrapper.addEventListener("dblclick", () => updateKnob(defaultVal));
+
+      // Inisialisasi tampilan awal
+      updateKnob(val);
+      knobControllers.push(() => updateKnob(defaultVal));
+    });
+
+    // Tombol Setel Ulang Semua
+    document.getElementById("reset-all").addEventListener("click", () => {
+      knobControllers.forEach((resetFn) => resetFn());
+    });
+  </script>
+</body>
+</html>

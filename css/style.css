@@ -1,0 +1,248 @@
+* {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none; /* Mencegah text terblock saatknop diputar */
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #09090b; /* Latar hitam pekat seperti gambar */
+      color: #ffffff;
+      padding-bottom: 90px; /* Ruang agar tidak tertutup navbar bawah */
+      min-height: 100vh;
+    }
+
+    /* ================= AREA KONTEN KNOP ================= */
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    /* Grid 3 kolom untuk knop kecil */
+    .knob-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px 12px;
+      width: 100%;
+    }
+
+    .knob-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .knob-wrapper {
+      position: relative;
+      cursor: grab;
+      touch-action: none; /* Penting agar layar HP tidak ikut scroll saat memutar knop */
+    }
+
+    .knob-wrapper:active {
+      cursor: grabbing;
+    }
+
+    .knob-svg {
+      display: block;
+      overflow: visible;
+    }
+
+    /* Cincin LED menyala */
+    .knob-progress {
+      fill: none;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.05s linear;
+    }
+
+    /* Tombol Pill ("Kompresor") */
+    .pill-badge {
+      background-color: #1f1f23;
+      color: #e4e4e7;
+      padding: 10px 26px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+    }
+
+    /* Teks Label & Nilai */
+    .knob-label {
+      font-size: 0.85rem;
+      font-weight: bold;
+      margin-top: 8px;
+      color: #f4f4f5;
+    }
+
+    .knob-value {
+      font-size: 0.78rem;
+      color: #a1a1aa;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Baris Volume & Tombol Reset */
+    .volume-section {
+      position: relative;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .reset-btn {
+      position: absolute;
+      right: 0;
+      top: 10px;
+      background-color: transparent;
+      color: #e4e4e7;
+      border: 1px solid #52525b;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .reset-btn:hover {
+      background-color: #27272a;
+      border-color: #a1a1aa;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #1e293b;
+      color: #ffffff;
+      padding: 14px 20px;
+      position: fixed;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      border-radius: 25px;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 1.2rem;
+      font-weight: bold;
+      text-decoration: none;
+      color: #ffffff;
+    }
+
+    .hamburger {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 25px;
+      height: 3px;
+      background-color: #ffffff;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .nav-menu {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+      bottom: 100%;
+      left: 0;
+      width: 100%;
+      background-color: #334155;
+      z-index: -1;
+      /* Kondisi awal (tertutup) */
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px); /* Digeser sedikit ke bawah */
+      transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+      border-radius: 25px;
+      padding-bottom: 20px;
+      
+    }
+
+    .nav-menu.active {
+      display: flex;
+      /* Kondisi terbuka */
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(-12);    /* Meluncur naik ke posisi normal */
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: center; /* Posisi logo di tengah atas */
+      align-items: center;
+      padding: 12px 0;
+    }
+
+    .brand-logo {
+      height: 42px; /* Sesuaikan tinggi logo agar pas di layar */
+      width: auto;  /* Lebar otomatis mengikuti rasio asli */
+      object-fit: contain;
+    }
+
+
+    .nav-menu li a {
+      display: block;
+      padding: 14px 20px;
+      color: #ffffff;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-menu li a:hover {
+      background-color: #475569;
+    }
+
+    .hamburger.active span:nth-child(1) {
+      transform: translateY(8px) rotate(45deg);
+    }
+
+    .hamburger.active span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .hamburger.active span:nth-child(3) {
+      transform: translateY(-8px) rotate(-45deg);
+    }
+
+    @media (min-width: 768px) {
+      .hamburger {
+        display: none;
+      }
+
+      .nav-menu {
+        display: flex;
+        flex-direction: row;
+        position: static;
+        width: auto;
+        background-color: transparent;
+        gap: 20px;
+      }
+
+      .nav-menu li a {
+        padding: 6px 0;
+        border-top: none;
+      }
+
+      .nav-menu li a:hover {
+        background-color: transparent;
+        color: #93c5fd;
+      }
+    }

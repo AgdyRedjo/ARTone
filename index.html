@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="icon" type="image/png" href="./img/logo/arlogo.png">
+  <link rel="apple-touch-icon" href="./img/logo/arlogo.png">
+  <link rel="manifest" href="manifest.json">
+  <title>ARTone</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+
+  <!-- KONTEN UTAMA KNOP -->
+  <main class="container">
+    <!-- 6 Knop Kecil -->
+    <div class="knob-grid">
+      <div class="knob-item" data-knob data-label="Attack" data-min="0.1" data-max="50" data-val="2.5" data-default="2.5" data-unit="mdtk" data-color="#3b82f6" data-size="88"></div>
+      <div class="knob-item" data-knob data-label="Release" data-min="1" data-max="200" data-val="17.0" data-default="17.0" data-unit="mdtk" data-color="#3b82f6" data-size="88"></div>
+      <div class="knob-item" data-knob data-label="Rasio" data-min="1" data-max="12" data-val="8.7" data-default="1.0" data-unit="" data-color="#f59e0b" data-size="88"></div>
+
+      <div class="knob-item" data-knob data-label="Frekuensi" data-min="20" data-max="20000" data-val="13000" data-default="1000" data-unit="Hz" data-color="#f97316" data-size="88"></div>
+      <div class="knob-item" data-knob data-label="Threshold" data-min="-60" data-max="0" data-val="-38.0" data-default="0.0" data-unit="dB" data-color="#22c55e" data-size="88"></div>
+      <div class="knob-item" data-knob data-label="Gain" data-min="0" data-max="40" data-val="35.0" data-default="0.0" data-unit="dB" data-color="#eab308" data-size="88"></div>
+    </div>
+
+    <!-- Label Tengah -->
+    <div class="pill-badge">Kompresor</div>
+
+    <!-- Knop Keseimbangan (Bipolar: tengah = 0) -->
+    <div class="knob-item" data-knob data-label="Keseimbangan" data-min="-1" data-max="1" data-val="0.00" data-default="0.00" data-unit="" data-color="#38bdf8" data-size="135" data-bipolar="true"></div>
+
+    <!-- Knop Volume Besar + Tombol Reset -->
+    <div class="volume-section">
+      <div class="knob-item" data-knob data-label="Volume" data-min="0" data-max="100" data-val="100" data-default="50" data-unit="%" data-color="#ef4444" data-size="160"></div>
+      <button class="reset-btn" id="reset-all">Setel ulang</button>
+    </div>
+  </main>
+
+  <!-- NavBar -->
+  <header class="navbar">
+    <a href="#" class="logo">BrandKu</a>
+
+    <button
+      class="hamburger"
+      id="hamburger-btn"
+      aria-label="Buka atau tutup menu"
+      aria-expanded="false"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <ul class="nav-menu" id="nav-menu">
+      <header class="app-header">
+        <img src="./img/logo/arlogo.png" alt="AGDYREDJO AUDIO" class="brand-logo">
+      </header>
+
+      <li><a href="#beranda">Beranda</a></li>
+      <li><a href="#layanan">Layanan</a></li>
+      <li><a href="#tentang">Tentang</a></li>
+      <li><a href="#kontak">Kontak</a></li>
+    </ul>
+  </header>
+
+  <script type="module" src="./javascript/main.js"></script>
+</body>
+</html>
