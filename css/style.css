@@ -1,248 +1,534 @@
 * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none; /* Mencegah text terblock saatknop diputar */
-    }
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none; /* Mencegah text terblock saat knop diputar */
+  -webkit-tap-highlight-color: transparent;
+}
 
-    body {
-      font-family: Arial, sans-serif;
-      background-color: #09090b; /* Latar hitam pekat seperti gambar */
-      color: #ffffff;
-      padding-bottom: 90px; /* Ruang agar tidak tertutup navbar bawah */
-      min-height: 100vh;
-    }
+body {
+  font-family: Arial, sans-serif;
+  background-color: #09090b; /* Latar hitam pekat seperti gambar */
+  color: #ffffff;
+  padding-bottom: 90px; /* Ruang agar tidak tertutup navbar bawah */
+  min-height: 100vh;
+}
 
-    /* ================= AREA KONTEN KNOP ================= */
-    .container {
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 24px 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 28px;
-    }
+/* ================= PENGATURAN HALAMAN (SPA) ================= */
+.page {
+  display: none;
+  animation: fadeIn 0.2s ease;
+}
 
-    /* Grid 3 kolom untuk knop kecil */
-    .knob-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px 12px;
-      width: 100%;
-    }
+.page.active {
+  display: block;
+}
 
-    .knob-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
-    .knob-wrapper {
-      position: relative;
-      cursor: grab;
-      touch-action: none; /* Penting agar layar HP tidak ikut scroll saat memutar knop */
-    }
+/* ================= PAGE 1: EQUALIZER & SLIDER ================= */
+.eq-wrapper {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 
-    .knob-wrapper:active {
-      cursor: grabbing;
-    }
+.eq-sliders-area {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
 
-    .knob-svg {
-      display: block;
-      overflow: visible;
-    }
+.preamp-box {
+  background-color: #161618;
+  border-radius: 18px;
+  padding: 12px 6px;
+  flex-shrink: 0;
+}
 
-    /* Cincin LED menyala */
-    .knob-progress {
-      fill: none;
-      stroke-linecap: round;
-      transition: stroke-dashoffset 0.05s linear;
-    }
+.bands-scroll {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 12px 4px;
+  flex: 1;
+  scrollbar-width: none;
+}
+.bands-scroll::-webkit-scrollbar {
+  display: none;
+}
 
-    /* Tombol Pill ("Kompresor") */
-    .pill-badge {
-      background-color: #1f1f23;
-      color: #e4e4e7;
-      padding: 10px 26px;
-      border-radius: 999px;
-      font-weight: bold;
-      font-size: 0.95rem;
-      letter-spacing: 0.5px;
-    }
+.slider-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 44px;
+}
 
-    /* Teks Label & Nilai */
-    .knob-label {
-      font-size: 0.85rem;
-      font-weight: bold;
-      margin-top: 8px;
-      color: #f4f4f5;
-    }
+.slider-track-area {
+  position: relative;
+  width: 38px;
+  height: 245px;
+  display: flex;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: none;
+}
 
-    .knob-value {
-      font-size: 0.78rem;
-      color: #a1a1aa;
-      margin-top: 4px;
-      font-variant-numeric: tabular-nums;
-    }
+.slider-rail {
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  width: 3px;
+  background-color: #52525b;
+  border-radius: 2px;
+}
 
-    /* Baris Volume & Tombol Reset */
-    .volume-section {
-      position: relative;
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
+.slider-tick {
+  position: absolute;
+  width: 14px;
+  height: 2px;
+  background-color: #52525b;
+}
+.slider-tick.top { top: 20px; }
+.slider-tick.mid { top: 50%; transform: translateY(-50%); }
+.slider-tick.bot { bottom: 20px; }
 
-    .reset-btn {
-      position: absolute;
-      right: 0;
-      top: 10px;
-      background-color: transparent;
-      color: #e4e4e7;
-      border: 1px solid #52525b;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: bold;
-      cursor: pointer;
-      transition: background 0.2s, border-color 0.2s;
-    }
+.slider-glow {
+  position: absolute;
+  bottom: 16px;
+  width: 4px;
+  border-radius: 2px;
+  pointer-events: none;
+}
 
-    .reset-btn:hover {
-      background-color: #27272a;
-      border-color: #a1a1aa;
-    }
+.slider-thumb {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 44px;
+  background-color: #262629;
+  border: 1.5px solid #52525b;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+}
 
-    .navbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background-color: #1e293b;
-      color: #ffffff;
-      padding: 14px 20px;
-      position: fixed;
-      bottom: 10px;
-      left: 10px;
-      right: 10px;
-      border-radius: 25px;
-      z-index: 100;
-    }
+.slider-thumb::after {
+  content: "";
+  width: 10px;
+  height: 3.5px;
+  background-color: #e4e4e7;
+  border-radius: 2px;
+}
 
-    .logo {
-      font-size: 1.2rem;
-      font-weight: bold;
-      text-decoration: none;
-      color: #ffffff;
-    }
+.slider-label {
+  font-size: 0.78rem;
+  font-weight: bold;
+  color: #f4f4f5;
+  margin-top: 8px;
+}
 
-    .hamburger {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 4px;
-    }
+.slider-value {
+  font-size: 0.72rem;
+  color: #a1a1aa;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
 
-    .hamburger span {
-      display: block;
-      width: 25px;
-      height: 3px;
-      background-color: #ffffff;
-      transition: transform 0.3s ease, opacity 0.3s ease;
-    }
+/* Kotak Visualisasi */
+.visualizer-box {
+  background-color: #1f1f23;
+  border-radius: 14px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
 
-    .nav-menu {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      position: absolute;
-      bottom: 100%;
-      left: 0;
-      width: 100%;
-      background-color: #334155;
-      z-index: -1;
-      /* Kondisi awal (tertutup) */
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(-10px); /* Digeser sedikit ke bawah */
-      transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
-      border-radius: 25px;
-      padding-bottom: 20px;
-      
-    }
+.vis-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: bold;
+  color: #e4e4e7;
+  margin-bottom: 6px;
+}
 
-    .nav-menu.active {
-      display: flex;
-      /* Kondisi terbuka */
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(-12);    /* Meluncur naik ke posisi normal */
-    }
+.vis-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: #e4e4e7;
+  color: #09090b;
+  font-size: 0.7rem;
+  font-weight: bold;
+}
 
-    .app-header {
-      display: flex;
-      justify-content: center; /* Posisi logo di tengah atas */
-      align-items: center;
-      padding: 12px 0;
-    }
+.vis-wave {
+  width: 100%;
+  height: 24px;
+  display: block;
+}
 
-    .brand-logo {
-      height: 42px; /* Sesuaikan tinggi logo agar pas di layar */
-      width: auto;  /* Lebar otomatis mengikuti rasio asli */
-      object-fit: contain;
-    }
+.page-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #27272a;
+  margin: -4px auto;
+}
 
+/* Tombol Kontrol EQ */
+.eq-controls-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
 
-    .nav-menu li a {
-      display: block;
-      padding: 14px 20px;
-      color: #ffffff;
-      text-decoration: none;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
+.left-pills {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 
-    .nav-menu li a:hover {
-      background-color: #475569;
-    }
+.pill-btn {
+  background-color: #1f1f23;
+  color: #a1a1aa;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
 
-    .hamburger.active span:nth-child(1) {
-      transform: translateY(8px) rotate(45deg);
-    }
+.pill-btn.active {
+  background-color: #27272a;
+  color: #ffffff;
+}
 
-    .hamburger.active span:nth-child(2) {
-      opacity: 0;
-    }
+.pill-btn.icon-only {
+  padding: 8px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 
-    .hamburger.active span:nth-child(3) {
-      transform: translateY(-8px) rotate(-45deg);
-    }
+.preset-btn {
+  flex: 1;
+  max-width: 180px;
+  color: #ffffff;
+}
 
-    @media (min-width: 768px) {
-      .hamburger {
-        display: none;
-      }
+.circle-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: transparent;
+  border: 1.5px solid #52525b;
+  color: #e4e4e7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
 
-      .nav-menu {
-        display: flex;
-        flex-direction: row;
-        position: static;
-        width: auto;
-        background-color: transparent;
-        gap: 20px;
-      }
+/* Bass & Trebel */
+.tone-knobs-row {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  margin-top: -42px;
+  padding-left: 65px;
+}
 
-      .nav-menu li a {
-        padding: 6px 0;
-        border-top: none;
-      }
+.tone-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 
-      .nav-menu li a:hover {
-        background-color: transparent;
-        color: #93c5fd;
-      }
-    }
+.tone-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tone-title {
+  font-size: 0.82rem;
+  font-weight: bold;
+  color: #f4f4f5;
+}
+
+.tone-val {
+  font-size: 0.78rem;
+  color: #a1a1aa;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ================= AREA KONTEN KNOP ================= */
+.container {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.knob-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px 12px;
+  width: 100%;
+}
+
+.knob-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.knob-wrapper {
+  position: relative;
+  cursor: grab;
+  touch-action: none;
+}
+
+.knob-wrapper:active {
+  cursor: grabbing;
+}
+
+.knob-svg {
+  display: block;
+  overflow: visible;
+}
+
+.knob-progress {
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.05s linear;
+}
+
+.pill-badge {
+  background-color: #1f1f23;
+  color: #e4e4e7;
+  padding: 10px 26px;
+  border-radius: 999px;
+  font-weight: bold;
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+}
+
+.knob-label {
+  font-size: 0.85rem;
+  font-weight: bold;
+  margin-top: 8px;
+  color: #f4f4f5;
+}
+
+.knob-value {
+  font-size: 0.78rem;
+  color: #a1a1aa;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.volume-section {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.reset-btn {
+  position: absolute;
+  right: 0;
+  top: 10px;
+  background-color: transparent;
+  color: #e4e4e7;
+  border: 1px solid #52525b;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.reset-btn:hover {
+  background-color: #27272a;
+  border-color: #a1a1aa;
+}
+
+.reset-btn.static {
+  position: static;
+}
+
+/* ================= MENU CARD (PAGE 3) ================= */
+.menu-card {
+  width: 100%;
+  background-color: #161618;
+  border-radius: 18px;
+  padding: 8px 16px;
+}
+
+.menu-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid #27272a;
+  font-size: 0.9rem;
+}
+.menu-row:last-child {
+  border-bottom: none;
+}
+
+.menu-val {
+  color: #22c55e;
+  font-weight: bold;
+}
+
+/* ================= NAVBAR BAWAH ================= */
+.navbar {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background-color: #1e293b;
+  color: #ffffff;
+  padding: 12px 20px;
+  position: fixed;
+  bottom: 10px;
+  left: 10px;
+  right: 10px;
+  max-width: 480px;
+  margin: 0 auto;
+  border-radius: 25px;
+  z-index: 100;
+}
+
+.nav-tab {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 6px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s, transform 0.15s;
+}
+
+.nav-tab.active {
+  color: #ffffff;
+}
+
+.nav-tab:active {
+  transform: scale(0.92);
+}
+
+.hamburger {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px 14px;
+}
+
+.hamburger span {
+  display: block;
+  width: 24px;
+  height: 3px;
+  background-color: #94a3b8;
+  border-radius: 2px;
+  transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.2s;
+}
+
+.hamburger.active span {
+  background-color: #ffffff;
+}
+
+.nav-menu {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 100%;
+  background-color: #334155;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+  border-radius: 25px;
+  padding-bottom: 16px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+
+.nav-menu.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-12px); /* Sudah diperbaiki dengan satuan px */
+}
+
+.app-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 14px 0 8px;
+}
+
+.brand-logo {
+  height: 42px;
+  width: auto;
+  object-fit: contain;
+}
+
+.nav-menu li a {
+  display: block;
+  padding: 14px 20px;
+  color: #ffffff;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.nav-menu li:last-child a {
+  border-bottom: none;
+}
+
+.nav-menu li a:hover {
+  background-color: #475569;
+}
+
+.hamburger.active span:nth-child(1) {
+  transform: translateY(8px) rotate(45deg);
+}
+
+.hamburger.active span:nth-child(2) {
+  opacity: 0;
+}
+
+.hamburger.active span:nth-child(3) {
+  transform: translateY(-8px) rotate(-45deg);
+}

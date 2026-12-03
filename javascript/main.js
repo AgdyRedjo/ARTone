@@ -1,9 +1,10 @@
-import { initHamburger } from "javascript/menu/hamburger.js";
-import { initKnobControllers } from "javascript/knob/KnobControllers.js";
-import { initPwa } from "javascript/launch/pwa.js";
+import { initHamburger } from "./menu/hamburger.js";
+import { initKnobControllers } from "./knob/KnobControllers.js";
+import { initPwa } from "./launch/pwa.js";
+import { initSliderControllers } from "./slider/SliderControllers.js";
 document.addEventListener("DOMContentLoaded", () => {
-    initHamburger();
-    initKnobControllers();
-    initPwa();
-    
+  initHamburger();
+  initKnobControllers();
+  initPwa();
+  initSliderControllers();
 });
