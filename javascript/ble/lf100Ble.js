@@ -44,13 +44,8 @@ class LF100BluetoothController {
       this.updateUI(false, "Mencari...");
 
       // Filter nama perangkat AGDYREDJO ("AR") atau bawaan LF100/MVS
-      this.device = await navigator.bluetooth.requestDevice({
-        filters: [
-          { namePrefix: "AR" },
-          { namePrefix: "LF" },
-          { namePrefix: "MVS" },
-          { namePrefix: "BP" }
-        ],
+    this.device = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
         optionalServices: MVS_COMMON_SERVICES
       });
 
