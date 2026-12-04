@@ -1,4 +1,4 @@
-const CACHE_NAME = "ar-tone-v8";
+const CACHE_NAME = "ar-tone-v9";
 
 const ASSETS = [
   "./",

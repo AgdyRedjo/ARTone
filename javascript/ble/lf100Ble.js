@@ -1,11 +1,6 @@
-// Modul Web Bluetooth untuk DSP LF100 (MVSilicon BLE Protocol)
 const MVS_COMMON_SERVICES = [
-  0xfff0,
-  0xff00,
-  0xffe0,
-  "0000fff0-0000-1000-8000-00805f9b34fb",
-  "0000ff00-0000-1000-8000-00805f9b34fb",
-  "0000ffe0-0000-1000-8000-00805f9b34fb"
+  0xab00,
+  "0000ab00-0000-1000-8000-00805f9b34fb"
 ];
 
 class LF100BluetoothController {
@@ -28,13 +23,62 @@ class LF100BluetoothController {
     statusText.textContent = labelText;
   }
 
+  async setupGatt(device) {
+    this.device = device;
+    this.device.addEventListener("gattserverdisconnected", () => {
+      this.writeChar = null;
+      this.updateUI(false, "Hubungkan");
+    });
+
+    this.updateUI(false, "Menyambung...");
+    this.server = await this.device.gatt.connect();
+
+    const service = await this.server.getPrimaryService(0xab00);
+    const chars = await service.getCharacteristics();
+
+    for (const char of chars) {
+      console.log("0xab00 Char:", char.uuid, char.properties);
+      if (!this.writeChar && (char.properties.writeWithoutResponse || char.properties.write)) {
+        this.writeChar = char;
+      }
+      if (char.properties.notify) {
+        this.notifyChar = char;
+        await char.startNotifications().catch(() => {});
+        char.addEventListener("characteristicvaluechanged", (e) => {
+          const bytes = new Uint8Array(e.target.value.buffer);
+          console.log("DSP RX:", Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join(" "));
+        });
+      }
+    }
+
+    if (!this.writeChar) {
+      throw new Error("Write characteristic tidak ditemukan di 0xab00");
+    }
+
+    this.updateUI(true, this.device.name || "AGDY");
+    if ("vibrate" in navigator) navigator.vibrate([20, 40, 20]);
+  }
+
+  // Sambung otomatis saat halaman dibuka/reload jika perangkat sudah pernah dipasangkan
+  async autoReconnect() {
+    if (!("bluetooth" in navigator) || !navigator.bluetooth.getDevices) return;
+    try {
+      const devices = await navigator.bluetooth.getDevices();
+      const target = devices.find((d) => d.name && d.name.startsWith("AGDY"));
+      if (target) {
+        await this.setupGatt(target);
+      }
+    } catch (err) {
+      console.log("Auto-reconnect menunggu klik manual:", err.message);
+    }
+  }
+
   async connect() {
     if (!("bluetooth" in navigator)) {
-      alert("Browser ini belum mendukung Web Bluetooth. Gunakan Google Chrome di Android/PC.");
+      alert("Browser belum mendukung Web Bluetooth.");
       return false;
     }
 
-    // Jika sudah terhubung, ketuk ulang untuk memutuskan koneksi
     if (this.isConnected && this.device?.gatt?.connected) {
       this.device.gatt.disconnect();
       return false;
@@ -42,48 +86,11 @@ class LF100BluetoothController {
 
     try {
       this.updateUI(false, "Mencari...");
-
-      // Filter nama perangkat AGDYREDJO ("AR") atau bawaan LF100/MVS
-    this.device = await navigator.bluetooth.requestDevice({
-        acceptAllDevices: true,
+      const device = await navigator.bluetooth.requestDevice({
+        filters: [{ namePrefix: "AGDY" }],
         optionalServices: MVS_COMMON_SERVICES
       });
-
-      this.device.addEventListener("gattserverdisconnected", () => {
-        this.writeChar = null;
-        this.updateUI(false, "Hubungkan");
-      });
-
-      this.updateUI(false, "Menyambung...");
-      this.server = await this.device.gatt.connect();
-
-      // Cari GATT Service & Characteristic Write milik MVSilicon DSP
-      const services = await this.server.getPrimaryServices();
-      for (const service of services) {
-        const chars = await service.getCharacteristics();
-        for (const char of chars) {
-          if (char.properties.writeWithoutResponse || char.properties.write) {
-            this.writeChar = char;
-          }
-          if (char.properties.notify) {
-            this.notifyChar = char;
-            await char.startNotifications().catch(() => {});
-            char.addEventListener("characteristicvaluechanged", (e) => {
-              const bytes = new Uint8Array(e.target.value.buffer);
-              console.log("DSP RX:", Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join(" "));
-            });
-          }
-        }
-        if (this.writeChar) break;
-      }
-
-      if (!this.writeChar) {
-        throw new Error("Karakteristik kontrol DSP tidak ditemukan pada perangkat ini.");
-      }
-
-      const devName = this.device.name || "LF100 DSP";
-      this.updateUI(true, devName);
-      if ("vibrate" in navigator) navigator.vibrate([20, 40, 20]);
+      await this.setupGatt(device);
       return true;
     } catch (err) {
       console.warn("BLE Batal/Gagal:", err);
@@ -92,10 +99,6 @@ class LF100BluetoothController {
     }
   }
 
-  /**
-   * Mengirim paket byte Hex mentah ke board LF100
-   * @param {number[]} byteArray
-   */
   async sendPacket(byteArray) {
     if (!this.isConnected || !this.writeChar) return;
     const data = new Uint8Array(byteArray);
@@ -111,28 +114,23 @@ class LF100BluetoothController {
     }
   }
 
-  // Kerangka perintah dasar MVSilicon (Header 0xA5 0x5A + Length + Cmd + Payload + Checksum)
-  buildMvsFrame(cmd, payload = []) {
-    const len = payload.length + 1;
-    const frame = [0xa5, 0x5a, len, cmd, ...payload];
-    const checksum = frame.slice(2).reduce((acc, val) => (acc + val) & 0xff, 0);
-    frame.push(checksum);
-    return frame;
-  }
-
-  // Contoh kontrol Volume Master (0 - 100 -> skala step LF100 0 - 32)
+  // Format paket MVSilicon BLE standar (0xA5 0x5A + Cmd + Len + Data + Checksum)
   async setMasterVolume(percent) {
     const step = Math.round((percent / 100) * 32);
-    const packet = this.buildMvsFrame(0x01, [0x01, step]);
-    await this.sendPacket(packet);
+    // Paket MVSilicon Music Volume (Cmd 0x04 / Sub 0x01)
+    const body = [0x04, 0x02, 0x01, step];
+    const sum = body.reduce((a, b) => (a + b) & 0xff, 0);
+    await this.sendPacket([0xa5, 0x5a, ...body, sum]);
   }
 }
 
 export const lf100Ble = new LF100BluetoothController();
+window.lf100Ble = lf100Ble; // Ekspos ke Console untuk tes paket cepat
 
 export function initBleController() {
   const connectBtn = document.getElementById("btn-ble-connect");
   connectBtn?.addEventListener("click", () => {
     lf100Ble.connect();
   });
+  lf100Ble.autoReconnect();
 }
