@@ -1,3 +1,5 @@
+import { lf100Ble } from "../ble/lf100Ble.js";
+
 export function initHomeController() {
   const pulse = () => {
     if ("vibrate" in navigator) navigator.vibrate(10);
@@ -41,11 +43,13 @@ export function initHomeController() {
     });
   });
 
-  // 4. Slider Volume & Ketebalan Bass
+  // 4. Slider Volume & Ketebalan Bass (Sudah tersambung ke LF100)
   const volSlider = document.getElementById("master-vol");
   const volOut = document.getElementById("master-vol-val");
   volSlider?.addEventListener("input", () => {
-    volOut.textContent = `${volSlider.value}%`;
+    const nilaiVolume = Number(volSlider.value);
+    volOut.textContent = `${nilaiVolume}%`;
+    lf100Ble.setMasterVolume(nilaiVolume);
   });
 
   const bassSlider = document.getElementById("bass-punch");
