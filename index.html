@@ -2,194 +2,164 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="mobile-web-app-capable" content="yes">
-  <link rel="icon" type="image/png" href="./img/logo/arlogo.png">
-  <link rel="apple-touch-icon" href="./img/logo/arlogo.png">
-  <link rel="manifest" href="manifest.json">
-  <title>ARTone</title>
-  <link rel="stylesheet" href="css/style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#080808" />
+  <title>AR Tone — AGDYREDJO AUDIO</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./img/logo/icon-192.png" />
+  <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
-
-  <!-- ================= PAGE 1: EQUALIZER (SLIDERS) ================= -->
-  <section id="page-eq" class="page active">
-    <div class="eq-wrapper">
-      
-      <!-- Area Slider Atas -->
-      <div class="eq-sliders-area">
-        <!-- Preamp (Terpisah di Kiri) -->
-        <div class="preamp-box">
-          <div data-slider data-label="Preamp" data-min="-15" data-max="15" data-val="0.0" data-default="0.0" data-color="#22c55e" data-show-glow="false"></div>
-        </div>
-
-        <!-- Band Frekuensi (Bisa di-scroll menyamping) -->
-        <div class="bands-scroll">
-          <div data-slider data-label="31" data-min="-15" data-max="15" data-val="0.0" data-default="0.0" data-color="#22c55e"></div>
-          <div data-slider data-label="62" data-min="-15" data-max="15" data-val="0.0" data-default="0.0" data-color="#22c55e"></div>
-          <div data-slider data-label="125" data-min="-15" data-max="15" data-val="0.0" data-default="0.0" data-color="#22c55e"></div>
-          <div data-slider data-label="250" data-min="-15" data-max="15" data-val="0.0" data-default="0.0" data-color="#22c55e"></div>
-          <div data-slider data-label="500" data-min="-15" data-max="15" data-val="0.0" data-default="0.0" data-color="#22c55e"></div>
-          <div data-slider data-label="1K" data-min="-15" data-max="15" data-val="-0.3" data-default="0.0" data-color="#22c55e"></div>
-          <div data-slider data-label="2K" data-min="-15" data-max="15" data-val="0.0" data-default="0.0" data-color="#22c55e"></div>
-          <div data-slider data-label="4K" data-min="-15" data-max="15" data-val="0.0" data-default="0.0" data-color="#22c55e"></div>
-          <div data-slider data-label="8K" data-min="-15" data-max="15" data-val="0.0" data-default="0.0" data-color="#22c55e"></div>
-          <div data-slider data-label="16K" data-min="-15" data-max="15" data-val="0.0" data-default="0.0" data-color="#22c55e"></div>
+  <div class="app-shell">
+    <!-- Header Konsol -->
+    <header class="console-header">
+      <div class="brand-group">
+        <img src="./img/logo/arlogo.png" alt="AGDYREDJO AUDIO" class="brand-logo" />
+        <div class="brand-text">
+          <h1>AR Tone</h1>
+          <span>AGDYREDJO AUDIO</span>
         </div>
       </div>
 
-      <!-- Kotak Visualisasi -->
-      <div class="visualizer-box" id="visualizer-toggle">
-        <div class="vis-header">
-          <span class="vis-badge">?</span>
-          <span>Aktifkan Visualisasi</span>
+      <button type="button" id="btn-ble-connect" class="ble-pill disconnected" aria-live="polite">
+        <span class="led-dot"></span>
+        <span id="ble-status-text">Hubungkan</span>
+      </button>
+    </header>
+
+    <!-- LAYAR 1: LAYAR UTAMA (HARIAN & MULTI-PERANGKAT) -->
+    <main id="view-home" class="view-panel active">
+      <section class="card-block" aria-label="Sumber Input">
+        <div class="section-label">Sumber Perangkat</div>
+        <div class="segmented-grid cols-3" id="input-source-group">
+          <button type="button" class="seg-btn active" data-source="bt">Bluetooth</button>
+          <button type="button" class="seg-btn" data-source="aux">AUX / TV</button>
+          <button type="button" class="seg-btn" data-source="usb">USB PC</button>
         </div>
-        <svg class="vis-wave" viewBox="0 0 300 30" preserveAspectRatio="none">
-          <path id="vis-path" d="M0,15 Q75,14 150,15 T300,15" fill="none" stroke="#22c55e" stroke-width="2" />
-        </svg>
-      </div>
+      </section>
 
-      <!-- Indikator Titik Halaman -->
-      <div class="page-dot"></div>
-
-      <!-- Baris Tombol Preset -->
-      <div class="eq-controls-row">
-        <div class="left-pills">
-          <button class="pill-btn active" data-toggle-btn>Equ</button>
-          <button class="pill-btn" data-toggle-btn>Batas</button>
-          <button class="pill-btn icon-only" data-toggle-btn aria-label="Gelombang">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-              <line x1="4" y1="10" x2="4" y2="14"></line>
-              <line x1="8" y1="7" x2="8" y2="17"></line>
-              <line x1="12" y1="4" x2="12" y2="20"></line>
-              <line x1="16" y1="7" x2="16" y2="17"></line>
-              <line x1="20" y1="10" x2="20" y2="14"></line>
-            </svg>
+      <section class="card-block" aria-label="Situasi Mendengarkan">
+        <div class="section-label">Situasi Mendengarkan</div>
+        <div class="scene-grid" id="scene-preset-group">
+          <button type="button" class="scene-card active" data-scene="music">
+            <strong>Musik</strong>
+            <span>Bass bulat & detail</span>
+          </button>
+          <button type="button" class="scene-card" data-scene="vocal">
+            <strong>Vokal & Film</strong>
+            <span>Dialog jernih</span>
+          </button>
+          <button type="button" class="scene-card" data-scene="night">
+            <strong>Mode Malam</strong>
+            <span>Nyaman volume pelan</span>
+          </button>
+          <button type="button" class="scene-card" data-scene="flat">
+            <strong>Asli (Bypass)</strong>
+            <span>Bandingkan suara</span>
           </button>
         </div>
+      </section>
 
-        <button class="pill-btn preset-btn" id="preset-btn">Preset</button>
-
-        <button class="circle-btn" id="reset-eq" title="Reset Equalizer" aria-label="Reset Equalizer">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <circle cx="12" cy="5" r="2"></circle>
-            <circle cx="12" cy="12" r="2"></circle>
-            <circle cx="12" cy="19" r="2"></circle>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Baris Knop Bass & Trebel -->
-      <div class="tone-knobs-row">
-        <div class="tone-item">
-          <div class="tone-text">
-            <span class="tone-title">Bass</span>
-            <span class="tone-val" id="val-bass">0%</span>
+      <section class="card-block" aria-label="Kontrol Utama">
+        <div class="slider-control">
+          <div class="slider-head">
+            <label for="master-vol">Volume Utama</label>
+            <output id="master-vol-val">65%</output>
           </div>
-          <div data-knob data-label="" data-val-target="val-bass" data-min="0" data-max="100" data-val="0" data-default="0" data-unit="%" data-color="#22c55e" data-size="86"></div>
+          <input type="range" id="master-vol" min="0" max="100" value="65" class="ar-slider" />
         </div>
 
-        <div class="tone-item">
-          <div class="tone-text">
-            <span class="tone-title">Trebel</span>
-            <span class="tone-val" id="val-trebel">0%</span>
+        <div class="slider-control">
+          <div class="slider-head">
+            <label for="bass-punch">Ketebalan Bass (Punch)</label>
+            <output id="bass-punch-val">+2 dB</output>
           </div>
-          <div data-knob data-label="" data-val-target="val-trebel" data-min="0" data-max="100" data-val="0" data-default="0" data-unit="%" data-color="#22c55e" data-size="86"></div>
+          <input type="range" id="bass-punch" min="-6" max="8" step="1" value="2" class="ar-slider" />
         </div>
-      </div>
+      </section>
 
-    </div>
-  </section>
+      <section class="card-block" aria-label="Fitur Pintar">
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <strong>Penstabil Volume (Smart Level)</strong>
+            <span>Jaga suara tetap rata antar lagu & video</span>
+          </div>
+          <label class="ar-switch">
+            <input type="checkbox" id="toggle-drc" checked />
+            <span class="switch-track"></span>
+          </label>
+        </div>
 
-  <!-- ================= PAGE 2: KONTEN UTAMA KNOP ================= -->
-  <section id="page-comp" class="page">
-    <main class="container">
-      <!-- 6 Knop Kecil -->
-      <div class="knob-grid">
-        <div class="knob-item" data-knob data-label="Attack" data-min="0.1" data-max="50" data-val="2.5" data-default="2.5" data-unit="mdtk" data-color="#3b82f6" data-size="88"></div>
-        <div class="knob-item" data-knob data-label="Release" data-min="1" data-max="200" data-val="17.0" data-default="17.0" data-unit="mdtk" data-color="#3b82f6" data-size="88"></div>
-        <div class="knob-item" data-knob data-label="Rasio" data-min="1" data-max="12" data-val="8.7" data-default="1.0" data-unit="" data-color="#f59e0b" data-size="88"></div>
-
-        <div class="knob-item" data-knob data-label="Frekuensi" data-min="20" data-max="20000" data-val="13000" data-default="1000" data-unit="Hz" data-color="#f97316" data-size="88"></div>
-        <div class="knob-item" data-knob data-label="Threshold" data-min="-60" data-max="0" data-val="-38.0" data-default="0.0" data-unit="dB" data-color="#22c55e" data-size="88"></div>
-        <div class="knob-item" data-knob data-label="Gain" data-min="0" data-max="40" data-val="35.0" data-default="0.0" data-unit="dB" data-color="#eab308" data-size="88"></div>
-      </div>
-
-      <!-- Label Tengah -->
-      <div class="pill-badge">Kompresor</div>
-
-      <!-- Knop Keseimbangan (Bipolar: tengah = 0) -->
-      <div class="knob-item" data-knob data-label="Keseimbangan" data-min="-1" data-max="1" data-val="0.00" data-default="0.00" data-unit="" data-color="#38bdf8" data-size="135" data-bipolar="true"></div>
-
-      <!-- Knop Volume Besar + Tombol Reset -->
-      <div class="volume-section">
-        <div class="knob-item" data-knob data-label="Volume" data-min="0" data-max="100" data-val="100" data-default="50" data-unit="%" data-color="#ef4444" data-size="160"></div>
-        <button class="reset-btn" id="reset-all">Setel ulang</button>
-      </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <strong>Warm Loudness</strong>
+            <span>Bass tetap empuk saat volume kecil</span>
+          </div>
+          <label class="ar-switch">
+            <input type="checkbox" id="toggle-loudness" checked />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+      </section>
     </main>
-  </section>
 
-  <!-- ================= PAGE 3: TENTANG / INFO PERANGKAT ================= -->
-  <section id="page-info" class="page">
-    <div class="container">
-      <div class="pill-badge">AGDYREDJO AUDIO</div>
-      <div class="menu-card">
-        <div class="menu-row">
-          <span>Aplikasi</span>
-          <span class="menu-val">ARTone DSP</span>
+    <!-- LAYAR 2: MODE STUDIO (SVG KNOP & CUSTOM FADER EQ) -->
+    <section id="view-studio" class="view-panel" aria-label="Mode Racik Studio">
+      <!-- Panel 1: Dynamic Compressor -->
+      <div class="card-block">
+        <div class="studio-card-head">
+          <span class="section-label">Dynamic Compressor</span>
+          <button type="button" class="reset-btn" id="reset-all-knobs">Setel Ulang</button>
         </div>
-        <div class="menu-row">
-          <span>Status Koneksi</span>
-          <span class="menu-val">Siap</span>
-        </div>
-        <div class="menu-row">
-          <span>Reset Semua Kontrol</span>
-          <button class="reset-btn static" id="reset-everything">Reset Total</button>
+        <div class="knob-grid cols-3">
+          <div class="knob-slot" data-knob data-label="Attack" data-min="1" data-max="100" data-val="15" data-default="15" data-unit="ms" data-color="#f59e0b" data-size="78"></div>
+          <div class="knob-slot" data-knob data-label="Release" data-min="20" data-max="500" data-val="120" data-default="120" data-unit="ms" data-color="#f59e0b" data-size="78"></div>
+          <div class="knob-slot" data-knob data-label="Rasio" data-min="1" data-max="20" data-val="4" data-default="4" data-unit=":1" data-color="#f59e0b" data-size="78"></div>
+          <div class="knob-slot" data-knob data-label="Frekuensi" data-min="20" data-max="1000" data-val="80" data-default="80" data-unit="Hz" data-color="#f59e0b" data-size="78"></div>
+          <div class="knob-slot" data-knob data-label="Threshold" data-min="-40" data-max="0" data-val="-12" data-default="-12" data-unit="dB" data-color="#f59e0b" data-size="78"></div>
+          <div class="knob-slot" data-knob data-label="Gain" data-min="-12" data-max="12" data-val="0" data-default="0" data-unit="dB" data-bipolar="true" data-color="#f59e0b" data-size="78"></div>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- ================= NavBar Bawah ================= -->
-  <header class="navbar" id="navbar">
-    <!-- Tombol Page 1: Equalizer -->
-    <button class="nav-tab active" data-target="page-eq" aria-label="Equalizer">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-        <rect x="4" y="13" width="4" height="7" rx="2"></rect>
-        <rect x="10" y="5" width="4" height="15" rx="2"></rect>
-        <rect x="16" y="9" width="4" height="11" rx="2"></rect>
-      </svg>
-    </button>
+      <!-- Panel 2: Output & Keseimbangan -->
+      <div class="card-block">
+        <div class="studio-card-head">
+          <span class="section-label">Output & Keseimbangan</span>
+        </div>
+        <div class="knob-grid cols-2">
+          <div class="knob-slot" data-knob data-label="Keseimbangan" data-min="-1" data-max="1" data-val="0" data-default="0" data-bipolar="true" data-color="#f59e0b" data-size="86"></div>
+          <div class="knob-slot" data-knob data-label="Volume" data-min="0" data-max="100" data-val="75" data-default="75" data-unit="%" data-color="#f59e0b" data-size="86"></div>
+        </div>
+      </div>
 
-    <!-- Tombol Page 2: Kompresor & Knop -->
-    <button class="nav-tab" data-target="page-comp" aria-label="Kompresor">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-3.2 7.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/>
-      </svg>
-    </button>
+      <!-- Panel 3: Equalizer 10-Band (Custom Fader) -->
+      <div class="card-block">
+        <div class="studio-card-head">
+          <span class="section-label">Equalizer 10-Band</span>
+          <button type="button" class="reset-btn" id="reset-eq">Flat</button>
+        </div>
+        <div class="eq-rack">
+          <div data-slider data-label="Pre" data-min="-12" data-max="12" data-val="0" data-default="0" data-color="#f59e0b"></div>
+          <div data-slider data-label="31" data-min="-12" data-max="12" data-val="0" data-default="0" data-color="#f59e0b"></div>
+          <div data-slider data-label="62" data-min="-12" data-max="12" data-val="0" data-default="0" data-color="#f59e0b"></div>
+          <div data-slider data-label="125" data-min="-12" data-max="12" data-val="0" data-default="0" data-color="#f59e0b"></div>
+          <div data-slider data-label="250" data-min="-12" data-max="12" data-val="0" data-default="0" data-color="#f59e0b"></div>
+          <div data-slider data-label="500" data-min="-12" data-max="12" data-val="0" data-default="0" data-color="#f59e0b"></div>
+          <div data-slider data-label="1K" data-min="-12" data-max="12" data-val="0" data-default="0" data-color="#f59e0b"></div>
+          <div data-slider data-label="2K" data-min="-12" data-max="12" data-val="0" data-default="0" data-color="#f59e0b"></div>
+          <div data-slider data-label="4K" data-min="-12" data-max="12" data-val="0" data-default="0" data-color="#f59e0b"></div>
+          <div data-slider data-label="8K" data-min="-12" data-max="12" data-val="0" data-default="0" data-color="#f59e0b"></div>
+          <div data-slider data-label="16K" data-min="-12" data-max="12" data-val="0" data-default="0" data-color="#f59e0b"></div>
+        </div>
+      </div>
+    </section>
 
-    <!-- Tombol Hamburger (Popup Menu) -->
-    <button
-      class="hamburger"
-      id="hamburger-btn"
-      aria-label="Buka atau tutup menu"
-      aria-expanded="false"
-    >
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-
-    <!-- Kotak Menu Popup -->
-    <ul class="nav-menu" id="nav-menu">
-      <li class="app-header">
-        <img src="./img/logo/arlogo.png" alt="AGDYREDJO AUDIO" class="brand-logo">
-      </li>
-      <li><a href="#page-eq" data-nav-link="page-eq">Equalizer</a></li>
-      <li><a href="#page-comp" data-nav-link="page-comp">Kompresor</a></li>
-      <li><a href="#page-info" data-nav-link="page-info">Tentang Perangkat</a></li>
-    </ul>
-  </header>
+    <!-- Navigasi Bawah Tetap -->
+    <nav class="bottom-dock" aria-label="Navigasi Mode">
+      <button type="button" class="dock-btn active" data-target="view-home">Layar Utama</button>
+      <button type="button" class="dock-btn" data-target="view-studio">Mode Studio</button>
+    </nav>
+  </div>
 
   <script type="module" src="./javascript/main.js"></script>
 </body>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "ar-tone-v5";
+const CACHE_NAME = "ar-tone-v6";
 
 const ASSETS = [
   "./",
@@ -8,8 +8,8 @@ const ASSETS = [
   "./javascript/main.js",
   "./javascript/knob/KnobControllers.js",
   "./javascript/slider/SliderControllers.js",
+  "./javascript/home/homeController.js",
   "./javascript/launch/pwa.js",
-  "./javascript/menu/hamburger.js",
   "./img/logo/arlogo.png",
   "./img/logo/icon-192.png",
   "./img/logo/icon-512.png"
