@@ -487,3 +487,9 @@ body {
   border-color: var(--border-subtle);
   color: var(--accent-amber);
 }
+/* Perbaikan agar cahaya/shadow knop tidak terpotong kotak */
+svg, 
+[class*="knob"], 
+[id*="knob"] {
+  overflow: visible !important;
+}
