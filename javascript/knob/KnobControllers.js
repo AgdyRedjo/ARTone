@@ -1,3 +1,5 @@
+import { lf100Ble } from "../ble/lf100Ble.js";
+
 export function initKnobControllers() {
   /** @type {Array<() => void>} */
   const knobControllers = [];
@@ -79,8 +81,18 @@ export function initKnobControllers() {
       return `${v.toFixed(1).replace(".", ",")}${unit}`;
     }
 
-    /** @param {number} newVal */
-    function updateKnob(newVal) {
+    /** @param {number} v */
+    function sendKnobToDsp(v) {
+      const knobKey = label.toLowerCase().trim();
+      if (knobKey.includes("volume")) {
+        lf100Ble.setMasterVolume(v);
+      } else if (knobKey.includes("gain")) {
+        lf100Ble.setPreamp(v);
+      }
+    }
+
+    /** @param {number} newVal @param {boolean} [syncDsp=true] */
+    function updateKnob(newVal, syncDsp = true) {
       val = Math.min(max, Math.max(min, newVal));
       const ratio = (val - min) / (max - min);
       const angle = -135 + ratio * totalAngle;
@@ -102,6 +114,8 @@ export function initKnobControllers() {
       if (valueDisplay) {
         valueDisplay.textContent = formatValue(val);
       }
+
+      if (syncDsp) sendKnobToDsp(val);
     }
 
     let isDragging = false;
@@ -131,7 +145,7 @@ export function initKnobControllers() {
       if (deltaAngle < -180) deltaAngle += 360;
 
       const deltaVal = (deltaAngle / totalAngle) * (max - min);
-      updateKnob(val + deltaVal);
+      updateKnob(val + deltaVal, true);
 
       prevAngle = currentAngle;
     });
@@ -146,10 +160,10 @@ export function initKnobControllers() {
       wrapper.releasePointerCapture(e.pointerId);
     });
 
-    wrapper.addEventListener("dblclick", () => updateKnob(defaultVal));
+    wrapper.addEventListener("dblclick", () => updateKnob(defaultVal, true));
 
-    updateKnob(val);
-    knobControllers.push(() => updateKnob(defaultVal));
+    updateKnob(val, false);
+    knobControllers.push(() => updateKnob(defaultVal, false));
   });
 
   return () => {

@@ -28,7 +28,7 @@ export function initHomeController() {
       pulse();
       sourceBtns.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      localStorage.setItem("ar_source", btn.dataset.source);
+      localStorage.setItem("ar_source", btn.dataset.source || "");
     });
   });
 
@@ -39,24 +39,27 @@ export function initHomeController() {
       pulse();
       sceneCards.forEach((c) => c.classList.remove("active"));
       card.classList.add("active");
-      localStorage.setItem("ar_scene", card.dataset.scene);
+      const scene = card.dataset.scene || "flat";
+      localStorage.setItem("ar_scene", scene);
+      lf100Ble.applyPreset(scene);
     });
   });
 
-  // 4. Slider Volume & Ketebalan Bass (Sudah tersambung ke LF100)
-  const volSlider = document.getElementById("master-vol");
+  // 4. Slider Volume & Ketebalan Bass
+  const volSlider = /** @type {HTMLInputElement | null} */ (document.getElementById("master-vol"));
   const volOut = document.getElementById("master-vol-val");
   volSlider?.addEventListener("input", () => {
     const nilaiVolume = Number(volSlider.value);
-    volOut.textContent = `${nilaiVolume}%`;
+    if (volOut) volOut.textContent = `${nilaiVolume}%`;
     lf100Ble.setMasterVolume(nilaiVolume);
   });
 
-  const bassSlider = document.getElementById("bass-punch");
+  const bassSlider = /** @type {HTMLInputElement | null} */ (document.getElementById("bass-punch"));
   const bassOut = document.getElementById("bass-punch-val");
   bassSlider?.addEventListener("input", () => {
     const val = Number(bassSlider.value);
     if (val === 0) pulse();
-    bassOut.textContent = val > 0 ? `+${val} dB` : `${val} dB`;
+    if (bassOut) bassOut.textContent = val > 0 ? `+${val} dB` : `${val} dB`;
+    lf100Ble.setBass(val);
   });
 }

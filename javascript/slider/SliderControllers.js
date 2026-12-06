@@ -1,8 +1,10 @@
+import { lf100Ble } from "../ble/lf100Ble.js";
+
 export function initSliderControllers() {
   /** @type {Array<() => void>} */
   const sliderResetters = [];
 
-  document.querySelectorAll("[data-slider]").forEach((el) => {
+  document.querySelectorAll("[data-slider]").forEach((el, idx) => {
     const htmlEl = /** @type {HTMLElement} */ (el);
     const label = htmlEl.dataset.label || "";
     const min = parseFloat(htmlEl.dataset.min || "-15");
@@ -34,8 +36,38 @@ export function initSliderControllers() {
 
     const paddingY = 22;
 
-    /** @param {number} newVal */
-    function updateSlider(newVal) {
+    /** @param {number} v */
+    function sendSliderToDsp(v) {
+      const key = label.toLowerCase().trim();
+      if (key.includes("preamp")) {
+        lf100Ble.setPreamp(v);
+      } else if (key.includes("bass")) {
+        lf100Ble.setBass(v);
+      } else if (key.includes("treb")) {
+        lf100Ble.setTreble(v);
+      } else if (key.includes("31")) {
+        lf100Ble.setBandGain(3, v);
+      } else if (key.includes("62") || key.includes("64")) {
+        lf100Ble.setBandGain(4, v);
+      } else if (key.includes("125")) {
+        lf100Ble.setBandGain(5, v);
+      } else if (key.includes("250")) {
+        lf100Ble.setBandGain(6, v);
+      } else if (key.includes("500")) {
+        lf100Ble.setBandGain(7, v);
+      } else if (key.includes("1k") || key.includes("2k") || key.includes("2,8") || key.includes("2.8") || key.includes("4k")) {
+        lf100Ble.setBandGain(8, v);
+      } else if (key.includes("8k") || key.includes("16k")) {
+        lf100Ble.setBandGain(9, v);
+      } else {
+        // Fallback berdasarkan urutan slider EQ vertikal (index 1..7 -> band f3..f9)
+        const bandIdx = idx + 2;
+        if (bandIdx >= 3 && bandIdx <= 9) lf100Ble.setBandGain(bandIdx, v);
+      }
+    }
+
+    /** @param {number} newVal @param {boolean} [syncDsp=true] */
+    function updateSlider(newVal, syncDsp = true) {
       val = Math.min(max, Math.max(min, newVal));
       if (Math.abs(val) < 0.15) val = 0;
 
@@ -52,6 +84,7 @@ export function initSliderControllers() {
       }
 
       valueDisplay.textContent = val.toFixed(1).replace(".", ",");
+      if (syncDsp) sendSliderToDsp(val);
     }
 
     /** @param {PointerEvent} e */
@@ -61,7 +94,7 @@ export function initSliderControllers() {
       const usableHeight = rect.height - paddingY * 2;
       const clampedY = Math.min(rect.height - paddingY, Math.max(paddingY, relY));
       const ratio = 1 - (clampedY - paddingY) / usableHeight;
-      updateSlider(min + ratio * (max - min));
+      updateSlider(min + ratio * (max - min), true);
     }
 
     let isDragging = false;
@@ -87,13 +120,14 @@ export function initSliderControllers() {
       trackArea.releasePointerCapture(e.pointerId);
     });
 
-    trackArea.addEventListener("dblclick", () => updateSlider(defaultVal));
+    trackArea.addEventListener("dblclick", () => updateSlider(defaultVal, true));
 
-    updateSlider(val);
-    sliderResetters.push(() => updateSlider(defaultVal));
+    updateSlider(val, false);
+    sliderResetters.push(() => updateSlider(defaultVal, false));
   });
 
   return () => {
     sliderResetters.forEach((resetFn) => resetFn());
+    lf100Ble.resetAll();
   };
 }
